@@ -18,6 +18,6 @@ jobs:
           tags: tekprox:check
       - name: Start the container
         run: |
-          docker run -d --name t -p 3000:3000 -e NEXTAUTH_SECRET=ci-only -e NEXTAUTH_URL=http://localhost:3000 -e DATABASE_URL=file:/data/check.db tekprox:check
+          docker run -d --name tekprox-check -p 3000:3000 -e NEXTAUTH_SECRET=ci-only -e NEXTAUTH_URL=http://localhost:3000 -e DATABASE_URL=file:/data/check.db tekprox:check
           for _ in $(seq 1 30); do code=$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/ || true); [ "$code" != 000 ] && break; sleep 2; done
-          echo "HTTP $code"; docker logs t; case "$code" in 2*|3*) ;; *) exit 1;; esac
+          echo "HTTP $code"; docker logs tekprox-check; case "$code" in 2*|3*) ;; *) exit 1;; esac
