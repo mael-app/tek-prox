@@ -1,0 +1,23 @@
+name: Temporary dependency check
+on:
+  push:
+    branches: ["ci-check/**"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          load: true
+          tags: tekprox:check
+      - name: Start the container
+        run: |
+          docker run -d --name t -p 3000:3000 -e NEXTAUTH_SECRET=ci-only -e NEXTAUTH_URL=http://localhost:3000 -e DATABASE_URL=file:/data/check.db tekprox:check
+          for _ in $(seq 1 30); do code=$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/ || true); [ "$code" != 000 ] && break; sleep 2; done
+          echo "HTTP $code"; docker logs t; case "$code" in 2*|3*) ;; *) exit 1;; esac
