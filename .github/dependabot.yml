@@ -8,6 +8,13 @@ updates:
       all-dependencies:
         patterns:
           - "*"
+    ignore:
+      # The Prisma CLI must stay on the same major as @prisma/client. Prisma 8 removes
+      # `prisma generate`, which the Dockerfile runs, so this needs a manual migration.
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "pip"
     directory: "/proxmox-agent"
